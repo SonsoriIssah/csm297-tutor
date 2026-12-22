@@ -1,0 +1,65 @@
+/* Week 8: the relational model. */
+C.fill('rel', {
+  goal: 'What a relation is, the exact words for its parts, and what makes it different from any other table.',
+  src: 'outline week 8, study notes 4.1, word bank Lecture 4.',
+  s: [
+    { id: 'idea', h: 'A relation is a table that follows rules', b: [
+      'You already know what a table is: rows and columns, as in a class register. The **relational model** stores a whole database as tables like that. E. F. Codd of IBM introduced it in 1970.',
+      'The formal name for such a table is a **relation**. Here is one with three rows.',
+      { data: 1, tb: [['Matric', 'Name', 'Hall', 'Level'], ['4101', 'Ama Mensah', 'Unity', '200'], ['4102', 'Kofi Boateng', 'Queens', '200'], ['4103', 'Esi Owusu', 'NULL', '100']] },
+      'Each row states one fact: *there is a student with matric number 4101, called Ama Mensah, who lives in Unity Hall and is in Level 200*.',
+      'The same things have everyday names and formal names. Exams use the formal ones.',
+      { tb: [['Everyday word', 'Formal word', 'Meaning'], ['Table', 'Relation', 'A set of tuples'], ['Row', 'Tuple', 'One fact: a list of related values'], ['Column header', 'Attribute', 'The role that the values in that column play'], ['Data type of a column', 'Domain', 'The set of values allowed in the column']] },
+      { tip: 'Relation, tuple, attribute, domain. Say them until they feel normal.' } ] },
+    { id: 'domain', h: 'Domains: which values are allowed', b: [
+      'A **domain** is a set of atomic values. *Atomic* means that the value cannot be split into smaller useful parts.',
+      'A domain has a name, a data type and often a format. We write dom(A) for the domain of attribute A.',
+      { tb: [['Attribute', 'Its domain'], ['Employee age', 'Whole numbers from 15 to 80'], ['Grade point average', 'Real numbers from 0 to 4'], ['Department code', '‘CS’, ‘ECON’, ‘PHYS’ and so on']] },
+      'Why bother? Because a domain stops nonsense. If dom(Age) is 15 to 80, then nobody can store the age 300 or the age ‘blue’.',
+      'Two attributes can share a domain and still mean different things. HomePhone and OfficePhone both hold phone numbers, but they play different *roles*. That is why an attribute is described as the role a domain plays in a relation.' ] },
+    { id: 'schema', h: 'The schema and the degree', b: [
+      'The **relation schema** is the design of the table: its name and its attributes. It is written R(A1, A2, …, An).',
+      { code: 'STUDENT(Matric, Name, Hall, Level)' },
+      'Here R is STUDENT, and there are four attributes. The number of attributes is the **degree** (or *arity*) of the relation. So STUDENT has degree 4.',
+      { warn: 'Degree counts **columns**. Adding a hundred rows does not change it.' },
+      'The study notes use this example: STUDENT(Name, Ssn, Home_phone, Address, Office_phone, Age, Gpa). Count the attributes and you get degree 7.' ] },
+    { id: 'tuple', h: 'Tuples', b: [
+      'A **tuple** is one row: an ordered list of values, one for each attribute. It is written in angled brackets.',
+      { code: "t = <4101, 'Ama Mensah', 'Unity', 200>" },
+      'It has four values, so it is a **4-tuple**. A relation of degree n is made of n-tuples.',
+      'To talk about one value in a tuple, write the attribute in square brackets. So t[Name] = ‘Ama Mensah’ and t[Level] = 200.',
+      'A value may be missing. Esi has no hall in the table above, so her value is **NULL**. NULL means that the value is unknown, or that it does not apply to this tuple. It is not zero and it is not an empty word.' ] },
+    { id: 'state', h: 'The relation state', b: [
+      'The **relation state**, written r(R), is the set of tuples in the relation at one moment. The schema is the empty form. The state is the form filled in.',
+      'Where can the tuples come from? Take every domain and make every possible combination. That collection is the **Cartesian product** of the domains.',
+      { h: 'A small worked example', p: 'Let dom(Hall) = {Unity, Queens} and dom(Level) = {100, 200, 300}.' },
+      { ol: ['Count the values: 2 halls and 3 levels.', 'Every hall can go with every level, so multiply: 2 × 3 = 6 possible tuples.', 'The state holds only the tuples that are true now, for example <Unity, 200> and <Queens, 100>.', 'Those 2 tuples are some of the 6. So the state is a **subset** of the Cartesian product.'] },
+      { code: 'r(R) ⊆ dom(A1) × dom(A2) × … × dom(An)' },
+      { tip: 'The product is every tuple that *could* exist. The state is the tuples that *do* exist now.' } ] },
+    { id: 'rules', h: 'What makes a relation special', b: [
+      'The outline calls this “characteristics of relations”. A spreadsheet does not have to follow these rules. A relation does.',
+      { tb: [['Characteristic', 'Why'], ['There are no duplicate tuples', 'A relation is a set, and a set has no repeats'], ['The order of the tuples does not matter', 'A set has no order'], ['The values in a tuple follow the order of the attributes', 'Otherwise you could not tell which value is the name'], ['Every value is atomic', 'One cell holds one value, never a list'], ['A value may be NULL', 'It may be unknown, or may not apply'], ['Each attribute has a different name', 'So that t[Name] has only one meaning']] },
+      { h: 'What “atomic” rules out', p: 'A department can be in three towns. You may not write “Bellaire, Sugarland, Houston” in one cell. You make another relation, with one row for each town. That is exactly why the COMPANY database has DEPT_LOCATIONS.' },
+      { rel: 'DEPT_LOCATIONS' },
+      { extra: 'Your notes give the first two rules and mention atomic values and NULL. The rows about value order and attribute names are added from standard textbook treatment.' } ] }
+  ],
+  slips: ['Mixing up **degree** (number of attributes) and the number of tuples.', 'Writing *relationship* when you mean *relation*. A relation is a table. A relationship is a link in an ER diagram.', 'Saying that NULL is zero or a blank. It means unknown or not applicable.', 'Adding the domain sizes instead of multiplying them for a Cartesian product.', 'Saying that a relation state **is** the Cartesian product. It is a **subset** of it.'],
+  terms: [['Relational model', 'A data model that stores a database as a collection of relations (tables).'], ['Relation', 'A set of tuples. Informally, a table.'], ['Tuple', 'One row of a relation: an ordered list of values, one for each attribute.'], ['Attribute', 'A named column of a relation. It is the role that a domain plays.'], ['Domain', 'The set of atomic values that an attribute may take, written dom(A).'], ['Relation schema', 'The name of a relation with its list of attributes, written R(A1, A2, …, An).'], ['Relation state', 'The set of tuples in a relation at one moment, written r(R).'], ['Degree', 'The number of attributes of a relation. Also called arity.'], ['Atomic value', 'A value that is not divided into smaller parts.'], ['NULL', 'A special mark for a value that is unknown or does not apply.'], ['Cartesian product', 'Every possible combination that takes one value from each set.'], ['Artificial key', 'A made-up number, such as a row-id, used as a key. Also called a surrogate key.']]
+});
+
+C.q.push(
+  { id: 'rel1', t: 'rel', s: 'idea', k: 'fill', from: 'wb', q: 'The relational model was first proposed by Dr. E. F. ___ of IBM Research in the year ___.', a: ['Codd', '1970'], wrong: [['Chen', 'Chen proposed the ER model, in 1976.'], ['1976', '1976 is the year of the ER model.']], why: 'Codd introduced it in 1970. Products followed in the early 1980s.' },
+  { id: 'rel2', t: 'rel', s: 'idea', k: 'fill', from: 'wb', q: 'Informally, a relation looks like a ___ of values.', a: ['table'], wrong: [['set|list', 'A relation is formally a set of tuples. But informally, by its looks, it is a table.']], why: '“Informally” asks for the everyday word.' },
+  { id: 'rel3', t: 'rel', s: 'domain', k: 'fill', from: 'wb', q: 'The set of valid values for an attribute is called its ___.', a: ['domain'], wrong: [['value set|type|data type', 'Value set is the ER word. The relational model says domain.'], ['range', 'Range is not the term used here.']], why: 'dom(A) is the set of values that A may take.' },
+  { id: 'rel4', t: 'rel', s: 'tuple', k: 'fill', from: 'wb', q: 'A tuple is an ordered set of values, written inside ___ brackets.', a: ['angled|angle|angular'], wrong: [['curly', 'Curly braces are for sets, and for multivalued attributes.'], ['round', 'Round brackets hold the attributes in a schema, as in STUDENT(Matric, Name).'], ['square', 'Square brackets pick one value, as in t[Name].']], why: 'For example, <4101, ‘Ama Mensah’, ‘Unity’, 200>.' },
+  { id: 'rel5', t: 'rel', s: 'schema', k: 'fill', from: 'wb', q: 'A table definition is called the ___ of a relation, and the filled-in table is called the ___ of the relation.', a: ['schema', 'state|instance'], why: 'The schema is the design. The state is the tuples it holds now.' },
+  { id: 'rel6', t: 'rel', s: 'domain', k: 'fill', from: 'wb', q: 'Values in a tuple are ___, which means that they cannot be divided.', a: ['atomic'], wrong: [['simple|indivisible', 'The meaning is right, but the relational term is atomic.']], why: 'One cell holds one value that is not split further.' },
+  { id: 'rel7', t: 'rel', s: 'tuple', k: 'fill', from: 'wb', q: 'When a value is unknown or does not apply to a tuple, a special ___ value is stored.', a: ['NULL'], wrong: [['zero|0', 'Zero is a real number. NULL means there is no known value.'], ['empty|blank', 'An empty word is still a value. NULL is the absence of one.']], why: 'NULL is neither 0 nor an empty word.' },
+  { id: 'rel8', t: 'rel', s: 'schema', k: 'mcq', q: 'EMPLOYEE has 10 attributes and 8 tuples. What is its degree?', opts: [['10', 'Degree is the number of attributes.'], ['8', 'That is the number of tuples.'], ['80', 'That is the number of cells.'], ['18', 'Attributes and tuples are never added together.']], why: 'Count columns, not rows.' },
+  { id: 'rel9', t: 'rel', s: 'rules', k: 'mcq', q: 'Two relations have the same schema and the same tuples, but the tuples are listed in a different order. Are they the same relation state?', opts: [['Yes, because a relation is a set and a set has no order', 'Order is only how you happened to print it.'], ['No, because the first tuple is different', 'There is no “first tuple” in a set.'], ['Only if they are sorted by the primary key', 'Sorting changes the display, not the relation.'], ['Only if there are no NULL values', 'NULL has nothing to do with order.']], why: 'This follows directly from “a relation is a set of tuples”.' },
+  { id: 'rel10', t: 'rel', s: 'rules', k: 'mcq', q: 'Which of these breaks the rules of the relational model?', opts: [['One cell holds “Kumasi, Accra, Tamale”', 'A cell must hold one atomic value. Put each town in its own tuple.'], ['One cell holds NULL', 'NULL is allowed unless a constraint forbids it.'], ['Two tuples have the same Name', 'That is fine. Only whole tuples (and key values) may not repeat.'], ['A relation has no tuples at all', 'An empty state is allowed.']], why: 'A list in one cell is not atomic.' },
+  { id: 'rel11', t: 'rel', s: 'state', k: 'fill', from: 'site', q: 'dom(Size) has 3 values, dom(Colour) has 4 values and dom(Fit) has 2 values. The Cartesian product of the three domains has ___ tuples.', a: ['24|twenty four'], wrong: [['9|nine', 'You added. Multiply, because every value goes with every other.'], ['12|twelve', 'You used only two of the domains.']], why: '3 × 4 × 2 = 24.' },
+  { id: 'rel12', t: 'rel', s: 'state', k: 'mcq', q: 'What is the difference between a relation schema and a relation state?', opts: [['The schema is the design; the state is the tuples at one moment', 'The schema rarely changes. The state changes with every update.'], ['The schema is the tuples; the state is the attributes', 'It is the other way round.'], ['They are two names for the same thing', 'One is a design and the other is data.'], ['The schema is for SQL and the state is for ER diagrams', 'Both belong to the relational model.']], why: 'Think of a blank form and a completed form.' },
+  { id: 'rel13', t: 'rel', s: 'tuple', k: 'mcq', q: 'For t = <4102, ‘Kofi Boateng’, ‘Queens’, 200> in STUDENT(Matric, Name, Hall, Level), what is t[Hall]?', opts: [['‘Queens’', 'Hall is the third attribute, and ‘Queens’ is the third value.'], ['Hall', 'Hall is the name of the attribute, not its value.'], ['3', 'Three is its position.'], ['<‘Queens’, 200>', 'That would be t[Hall, Level].']], why: 't[A] means “the value of attribute A in tuple t”.' },
+  { id: 'rel14', t: 'rel', s: 'idea', k: 'mcq', q: 'Which pair matches an everyday word with the wrong formal word?', opts: [['Column header – tuple', 'A column header is an attribute.'], ['Table – relation', 'This pair is correct.'], ['Row – tuple', 'This pair is correct.'], ['Data type of a column – domain', 'This pair is correct.']], why: 'Row = tuple. Column = attribute.' }
+);
