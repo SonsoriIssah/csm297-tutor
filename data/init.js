@@ -7,7 +7,9 @@
              { id, t, q:'text with ___', a:['answer|also accepted'], twice, ask, need:[..], idea:[blocks], steps:[..], wrong:[[answer, why]], tip, note, src, pr:{ q, a, hint, sol } }
    C.q       a practice question. Fill: { id, t, s, k:'fill', q, a, why, wrong, from:'wb'|'site' }   Objective: { id, t, s, k:'mcq', q, code, opts:[[text, why]] } (first is right)
    C.w       build it step by step: { id, t, title, intro, src, steps:[{ ask, add:'full working so far', why }], end }
+             or a drawing: { id, t, erd:'hall', title, intro, steps:[{ ask, draw:['E:HALL', …], why }], end } (parts are listed in js/erd.js)
+   C.erd     the ER diagrams (data/diagrams.js; the format is in js/erd.js)
    C.wr      write it yourself: { id, t, title, marks, q:[blocks], model:[blocks], points:[[marks, text]] }
-   Blocks    'paragraph' | { h, ul, ol, tb:[[head],[row]], code, tip, warn, extra, clash, rel:'EMPLOYEE' } */
+   Blocks    'paragraph' | { h, ul, ol, tb:[[head],[row]], code, tip, warn, extra, clash, rel:'EMPLOYEE', erd:'company', fig:'levels'|'tiers', shapes:1 } */
 var C = { topics: [], m: [], q: [], w: [], wr: [], guide: null, sheet: [] };
 C.fill = function (id, o) { var t = C.topics.filter(function (x) { return x.id === id; })[0]; Object.keys(o).forEach(function (k) { t[k] = o[k]; }); delete t.soon; };

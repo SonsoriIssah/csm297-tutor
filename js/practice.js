@@ -90,7 +90,7 @@
   A.clock = function (el) { var t0 = Date.now(); clearInterval(A.tick); var f = function () { var s = Math.floor((Date.now() - t0) / 1000); el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }; f(); A.tick = setInterval(f, 500); return function () { clearInterval(A.tick); return Math.round((Date.now() - t0) / 1000); }; };
   var secs = function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
   A.route('drills', function () {
-    A.show('Timed drills', '<p>Each drill makes a new problem every time and marks every part. The target time is a guide, not a limit.</p><ul class="list">' + Object.keys(E.gen).map(function (g) { var d = S.drill[g]; return li('#/drill/' + g, md(E.gen[g].name), d ? d.full + ' full marks' + (d.best ? ', best ' + secs(d.best) : '') : 'target ' + secs(E.gen[g].time), d && d.full ? 1 : 2); }).join('') + '</ul>');
+    A.show('Timed drills', '<p>Each drill makes a new problem every time and marks every part. The target time is a guide, not a limit.</p><ul class="list">' + A.gens().map(function (g) { var d = S.drill[g]; return li('#/drill/' + g, md(E.gen[g].name), d ? d.full + ' full marks' + (d.best ? ', best ' + secs(d.best) : '') : 'target ' + secs(E.gen[g].time), d && d.full ? 1 : 2); }).join('') + '</ul>');
   });
   A.partHTML = function (p, i) { return '<div class="part" data-p="' + i + '"><label class="lab" for="p' + i + '">' + md(p.label) + '</label>' + (p.type === 'num' ? '<input id="p' + i + '" inputmode="numeric" autocomplete="off">' : '<select id="p' + i + '"><option value="">Choose…</option>' + p.opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>') + '<div class="why"></div></div>'; };
   A.markParts = function (box, d) {
@@ -120,8 +120,9 @@
     A.show(w.title, w.intro.map(block).join('') + '<div class="dots" aria-hidden="true">' + w.steps.map(function () { return '<i></i>'; }).join('') + '</div><div id="wk"></div><div id="aq" class="card" aria-live="polite"></div>', { crumbs: '<a href="#/build">Build it step by step</a> / <a href="#/topic/' + w.t + '">' + A.nm(A.topic(w.t)) + '</a>' });
     function draw() {
       $$('.dots i').forEach(function (d, i) { d.className = i < n ? 'on' : ''; });
-      var cur = n && w.steps[n - 1], nl = n && A.newLines(n > 1 ? w.steps[n - 2].add : '', cur.add);
-      $('#wk').innerHTML = n ? A.code(cur.add, function (i) { return nl[i]; }) + '<p>' + md(cur.why) + '</p>' : '';
+      var cur = n && w.steps[n - 1], nl = n && !w.erd && A.newLines(n > 1 ? w.steps[n - 2].add : '', cur.add), box = $('#wk .tw'), at = box ? box.scrollLeft : 0;
+      $('#wk').innerHTML = n ? (w.erd ? A.erd(C.erd[w.erd], E.erd.sets(w.steps, n)) : A.code(cur.add, function (i) { return nl[i]; })) + '<p>' + md(cur.why) + '</p>' : '';
+      if ((box = $('#wk .tw'))) box.scrollLeft = at; // keep the same part of a wide diagram in view
       if (n < w.steps.length) { $('#aq').innerHTML = '<p><strong>Step ' + (n + 1) + ' of ' + w.steps.length + '.</strong> ' + md(w.steps[n].ask) + '</p><div class="toolbar"><button class="btn primary" id="sh">I have my answer, show it</button>' + (n ? '<button class="btn" id="bk">Back a step</button>' : '') + '</div>'; $('#sh').onclick = function () { n++; draw(); }; if (n) $('#bk').onclick = function () { n--; draw(); }; }
       else { if (!S.built[id]) { S.built[id] = 1; A.save(); } $('#aq').innerHTML = w.end.map(block).join('') + '<div class="toolbar"><button class="btn" id="rs">Start again</button><a class="btn primary" href="#/build">More builds</a></div>'; $('#rs').onclick = function () { n = 0; draw(); }; }
     }

@@ -126,3 +126,17 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:25
 ul.plain{list-style:none;padding:0}ul.plain li{padding:7px 0;border-bottom:1px solid var(--line);max-width:none}
 .dots{display:flex;gap:5px;margin:10px 0}.dots i{flex:1;max-width:44px;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--accent)}
 @media(max-width:860px){.allc span{display:none}}@media(max-width:480px){.brand .tt{display:none}#search{padding:8px 9px}}
+/* diagrams (js/erd.js) */
+.pic{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.pic svg{display:block;width:100%;min-width:calc(var(--w,1000px)*.72);height:auto}
+.swipe{display:none;margin-top:-4px}@media(max-width:780px){.swipe{display:block}}
+.figbox{margin:14px 0;max-width:460px}.figbox svg{display:block;width:100%;height:auto}
+.erd text{text-anchor:middle;fill:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.erd .ln{stroke:var(--ink);stroke-width:1.3;fill:none}.erd .ent{fill:var(--accent-soft);stroke:var(--ink);stroke-width:1.5}.erd .dia{fill:var(--warn-soft);stroke:var(--ink);stroke-width:1.5}
+.erd .att{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}.erd .der{stroke-dasharray:5 3.5}.erd .in{fill:none;stroke:var(--ink);stroke-width:1.2}
+.erd .ul{stroke:var(--ink);stroke-width:1.2}.erd .dash{stroke-dasharray:3.5 2.5}.erd .dot{fill:var(--accent);stroke:var(--ink)}
+.erd .t-ent{font-size:13px;font-weight:700}.erd .t-rel{font-size:11.5px;font-weight:700}.erd .t-att{font-size:12px}.erd .key{font-weight:700}
+.erd .t-card{font-size:14px;font-weight:700;fill:var(--bad)}.erd .t-role{font-size:11px;font-style:italic;fill:var(--muted)}.erd.fig .t-role{font-size:12px}
+.erd .new .ent,.erd .new .dia,.erd .new .att{fill:var(--new);stroke:var(--new-bar);stroke-width:2.2}.erd .new .in,.erd .new .ul,.erd .ln.new{stroke:var(--new-bar);stroke-width:2}
+.erd text.new{paint-order:stroke;stroke:var(--new);stroke-width:7px;stroke-linejoin:round}
+.shapes{width:auto}.shapes td{vertical-align:middle}.shapes svg{display:block}

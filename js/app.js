@@ -48,6 +48,8 @@
     var sc = C.db.schema[name], cs = only || sc.cols.map(function (c) { return c[0]; });
     return '<div class="rel"><h4>' + name + '</h4>' + table([cs.map(function (c) { return sc.pk.indexOf(c) >= 0 ? '__' + c + '__' : c; })].concat(C.db.state[name].map(function (r) { return E.proj(sc, r, cs).map(function (v) { return v === null ? 'NULL' : String(v); }); })), 'rel') + '</div>';
   };
+  A.erd = function (sp, st) { return '<div class="tw pic" tabindex="0" style="--w:' + E.erd.layout(sp).W + 'px">' + E.erd.svg(sp, st) + '</div>' + (E.erd.layout(sp).W > 480 ? '<p class="swipe small muted">Swipe the diagram sideways to see all of it.</p>' : ''); };
+  var shapes = function () { return '<table class="shapes"><thead><tr><th>Draw this</th><th>To show this</th></tr></thead><tbody>' + E.erd.symbols.map(function (x) { return '<tr><td>' + E.erd.symbol(x[0]) + '</td><td><strong>' + x[1] + '</strong><br>' + x[2] + '</td></tr>'; }).join('') + '</tbody></table>'; };
   var NOTE = { tip: ['', '<strong>Remember:</strong> '], warn: [' warn', '<strong>Careful:</strong> '], extra: [' warn', '<strong>Added, not in your notes:</strong> '], clash: [' warn', '<strong>Your materials disagree:</strong> '], src: ['', '<strong>In your notes:</strong> '] };
   var block = A.block = function (b) {
     if (typeof b === 'string') return '<p>' + md(b) + '</p>';
@@ -60,6 +62,10 @@
     if (b.tb) h += table(b.tb, b.wide || b.h === undefined && b.data ? 'rel' : '');
     if (b.code) h += code(b.code);
     if (b.rel) h += A.rel(b.rel, b.cols);
+    if (b.erd) h += A.erd(typeof b.erd === 'string' ? C.erd[b.erd] : b.erd); // a diagram from data/diagrams.js, or a whole one
+    if (b.fig) h += '<div class="figbox">' + E.erd.fig(b.fig) + '</div>';
+    if (b.links) h += '<div class="figbox">' + E.erd.links(b.links) + '</div>';
+    if (b.shapes) h += shapes();
     Object.keys(NOTE).forEach(function (k) { if (b[k]) h += '<div class="note' + NOTE[k][0] + '"><p>' + NOTE[k][1] + md(b[k]) + '</p></div>'; });
     return h;
   };
@@ -68,6 +74,7 @@
   A.ready = function () { return C.topics.filter(function (t) { return !t.soon; }); };
   var nm = A.nm = function (t) { return md(t.short || t.title); };
   var pct = A.pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
+  A.gens = function (t) { var o = C.topics.map(function (x) { return x.id; }); return Object.keys(E.gen).filter(function (g) { return !t || E.gen[g].topic === t; }).sort(function (a, b) { return o.indexOf(E.gen[a].topic) - o.indexOf(E.gen[b].topic); }); }; // drills in course order
   A.pool = function (t) { return C.m.concat(C.q).filter(function (q) { return q.t === t; }); };
   A.href = function (q) { return '#/' + (q.k ? 'q' : 'm') + '/' + q.id; };
   A.tag = function (q) { return q.k ? q.from === 'wb' ? '<span class="pill">From your word bank</span>' : '<span class="pill">Written for this site</span>' : '<span class="pill acc">Midsem-style, reworded</span>' + (q.twice ? '<span class="pill warn">Tested twice</span>' : ''); };
@@ -133,7 +140,7 @@
   A.route('path', function () {
     var rd = A.ready(), soon = C.topics.filter(function (t) { return t.soon; });
     A.show('Checklist', '<p>Work down the list. Getting 5 out of 6 in a stage test opens the next stage. If you already know a topic, open it early.</p>' + rd.map(function (t, i) {
-      var s = A.stats(t.id), open = A.isOpen(t), best = S.stage[t.id], gs = Object.keys(E.gen).filter(function (g) { return E.gen[g].topic === t.id; }), gd = gs.filter(function (g) { return S.drill[g] && S.drill[g].full; }).length;
+      var s = A.stats(t.id), open = A.isOpen(t), best = S.stage[t.id], gs = A.gens(t.id), gd = gs.filter(function (g) { return S.drill[g] && S.drill[g].full; }).length;
       return '<section class="stage ' + (A.passed(t.id) ? 'done' : open ? 'now' : 'locked') + '"><div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + md(t.title) + '</h3><span class="muted small">Outline week ' + t.wk + '</span>' + (open ?
         '<ul class="list">' + A.li('#/topic/' + t.id, 'Read the lesson', '', S.read[t.id] ? 1 : 2) + A.li('#/bank/' + t.id, 'Answer the questions', s.tried + '/' + s.n, s.tried >= s.n ? 1 : 2) + (gs.length ? A.li('#/drill/' + gs[0], 'Get full marks in a drill', gd + '/' + gs.length, gd >= gs.length ? 1 : 2) : '') + A.li('#/test/' + t.id, 'Pass the stage test', best ? 'best ' + best.best + '/6' : '', A.passed(t.id) ? 1 : 2) + '</ul>' :
         '<p class="small muted">Opens when you pass stage ' + i + '. <button class="btn" data-open="' + t.id + '">Open it early</button></p>') + '</div></section>';
@@ -147,7 +154,7 @@
     var ms = C.m.filter(function (q) { return q.t === id; }), qs = C.q.filter(function (q) { return q.t === id; });
     var mlist = ms.length ? '<h2>Midsem-style questions on this</h2><ul class="list">' + ms.map(function (q) { var a = S.ans[q.id]; return A.li('#/m/' + q.id, md(q.q), '', a ? a.ok : 2); }).join('') + '</ul>' : '';
     if (t.soon) { A.show(t.title, '<p>' + md(t.goal) + '</p><div class="note"><p>The lesson for this topic comes in batch ' + t.soon + '.' + (ms.length ? ' Each question below already has its own full lesson.' : '') + (t.kit ? ' Until then, the <a href="/csm297-midsem-kit/">midsem kit</a> covers it.' : '') + '</p></div>' + mlist, { crumbs: '<a href="#/path">Checklist</a>' }); return; }
-    var rd = A.ready(), i = rd.indexOf(t), gs = Object.keys(E.gen).filter(function (g) { return E.gen[g].topic === id; }), ws = C.w.filter(function (w) { return w.t === id; }), wr = C.wr.filter(function (w) { return w.t === id; });
+    var rd = A.ready(), i = rd.indexOf(t), gs = A.gens(id), ws = C.w.filter(function (w) { return w.t === id; }), wr = C.wr.filter(function (w) { return w.t === id; });
     A.show(t.title, '<p>' + md(t.goal) + '</p>' + (t.src ? '<p class="small muted">Sources: ' + md(t.src) + '</p>' : '') +
       '<details><summary>In this lesson</summary><div><ol>' + t.s.map(function (s) { return '<li><a href="#/topic/' + id + '/' + s.id + '">' + md(s.h) + '</a></li>'; }).join('') + '</ol></div></details>' +
       t.s.map(function (s) { return '<section id="s-' + s.id + '"><h2>' + md(s.h) + '</h2>' + s.b.map(block).join('') + '</section>'; }).join('') +
