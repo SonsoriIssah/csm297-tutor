@@ -53,7 +53,7 @@
     }
     return { ok: res.every(function (r) { return r.ok; }), blanks: res };
   };
-  E.fill = function (q) { var i = 0; return q.q.replace(/___/g, function () { return '**' + E.alts(q.a[i++])[0] + '**'; }); };
+  E.fill = function (q) { var i = 0; return q.q.replace(/___/g, function (_, at) { var w = E.alts(q.a[i++])[0], code = q.q.slice(0, at).split('`').length % 2 === 0; return code ? w : '**' + w + '**'; }); }; // no ** inside `code`
 
   /* ---------- relations: a schema, a state, and what each operation would break ----------
      schema: { NAME: { cols: [[name, sqlType, 'int'|'num'|'str'|'date']], pk: [..], nn: [..], uq: [[..]], fk: [{ cols, ref, to }] } }

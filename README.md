@@ -4,6 +4,6 @@ A study site for CSM 297, Database Concepts and Technologies I. It teaches from 
 
 Open it at https://sonsoriissah.github.io/csm297-tutor/
 
-Ready now: the introduction, architecture, the ER model (with diagrams that you draw step by step), the relational model, keys and constraints, creating tables in SQL, permissions in SQL, and 41 midsem-style questions with a lesson each. The rest is listed in PLAN.md.
+Ready now: every topic in the course outline (the introduction, architecture, the ER model, the relational model, keys and constraints, SQL tables, SQL permissions, SELECT queries, and turning ER diagrams into tables), 41 midsem-style questions with a lesson each, and a timed mock exam in a short and a long version. PLAN.md lists what is not written yet.
 
 To check every answer: `node tests/run.mjs` (needs Node 22.5 or newer).

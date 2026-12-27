@@ -10,6 +10,10 @@
              or a drawing: { id, t, erd:'hall', title, intro, steps:[{ ask, draw:['E:HALL', …], why }], end } (parts are listed in js/erd.js)
    C.erd     the ER diagrams (data/diagrams.js; the format is in js/erd.js)
    C.wr      write it yourself: { id, t, title, marks, q:[blocks], model:[blocks], points:[[marks, text]] }
-   Blocks    'paragraph' | { h, ul, ol, tb:[[head],[row]], code, tip, warn, extra, clash, rel:'EMPLOYEE', erd:'company', fig:'levels'|'tiers', shapes:1 } */
+             g:'sql'|'design' puts it in that part of the mock exam's section C; the others are theory
+   Blocks    'paragraph' | { h, ul, ol, tb:[[head],[row]], code, tip, warn, extra, clash, rel:'EMPLOYEE', erd:'company', fig:'levels'|'tiers', shapes:1 }
+             out:[[head],[row]] is the result of code (n = the full number of rows, if some are left out)
+             schemas:['HALL(__Hall_name__, Location)'], fks:['STUDENT.Hall_name -> HALL.Hall_name'] are tables made from the diagram named in is: (all of it) or some: (a part)
+   The test runs every out, and compares every schemas with the rules in js/map.js. More marks for the test: see the top of data/t11-select.js and data/builds-late.js. */
 var C = { topics: [], m: [], q: [], w: [], wr: [], guide: null, sheet: [] };
 C.fill = function (id, o) { var t = C.topics.filter(function (x) { return x.id === id; })[0]; Object.keys(o).forEach(function (k) { t[k] = o[k]; }); delete t.soon; };

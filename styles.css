@@ -140,3 +140,7 @@ ul.plain{list-style:none;padding:0}ul.plain li{padding:7px 0;border-bottom:1px s
 .erd .new .ent,.erd .new .dia,.erd .new .att{fill:var(--new);stroke:var(--new-bar);stroke-width:2.2}.erd .new .in,.erd .new .ul,.erd .ln.new{stroke:var(--new-bar);stroke-width:2}
 .erd text.new{paint-order:stroke;stroke:var(--new);stroke-width:7px;stroke-linejoin:round}
 .shapes{width:auto}.shapes td{vertical-align:middle}.shapes svg{display:block}
+/* query results, relation schemas, mock exam */
+.out{margin:-4px 0 14px;padding-left:12px;border-left:3px solid var(--accent)}.out>p{margin:0;font-size:.9rem;color:var(--muted)}.out .tw{margin:4px 0 0}
+.schemas,.fks{padding-left:1.1em}.schemas li{overflow-wrap:anywhere}.fkh{margin:8px 0 0}.fks li{font-size:.94rem}
+.part .code{margin:4px 0 10px}.timer.low{color:var(--bad)}

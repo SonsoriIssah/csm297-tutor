@@ -9,6 +9,7 @@
   function why(q, r) { // what to say about a wrong answer
     return r.blanks.map(function (b, i) { var n = q.a.length > 1 ? 'Blank ' + (i + 1) + ': ' : ''; return b.ok ? '' : b.why ? '<p>' + n + md(b.why) + '</p>' : b.near ? '<p>' + n + 'You have the right word, but the spelling is off. A computer-marked test may not accept it.</p>' : ''; }).join('');
   }
+  A.whyWrong = why;
   A.fillBox = function (el, q, done, more) {
     el.innerHTML = '<p class="qtext">' + md(q.q) + '</p><form class="ask">' + A.inputs(q, 'x') + '<button class="btn primary">Check</button>' + (more || '') + '</form><div class="res" aria-live="polite"></div>';
     var f = $('form', el), box = $$('input', f);
@@ -92,19 +93,19 @@
   A.route('drills', function () {
     A.show('Timed drills', '<p>Each drill makes a new problem every time and marks every part. The target time is a guide, not a limit.</p><ul class="list">' + A.gens().map(function (g) { var d = S.drill[g]; return li('#/drill/' + g, md(E.gen[g].name), d ? d.full + ' full marks' + (d.best ? ', best ' + secs(d.best) : '') : 'target ' + secs(E.gen[g].time), d && d.full ? 1 : 2); }).join('') + '</ul>');
   });
-  A.partHTML = function (p, i) { return '<div class="part" data-p="' + i + '"><label class="lab" for="p' + i + '">' + md(p.label) + '</label>' + (p.type === 'num' ? '<input id="p' + i + '" inputmode="numeric" autocomplete="off">' : '<select id="p' + i + '"><option value="">Choose…</option>' + p.opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>') + '<div class="why"></div></div>'; };
+  A.partHTML = function (p, i, pre) { var id = (pre || 'p') + i; return '<div class="part" data-p="' + i + '"><label class="lab" for="' + id + '">' + md(p.label) + '</label>' + (p.code ? A.code(p.code) : '') + (p.type === 'num' ? '<input id="' + id + '" inputmode="numeric" autocomplete="off">' : '<select id="' + id + '"><option value="">Choose…</option>' + p.opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>') + '<div class="why"></div></div>'; };
   A.markParts = function (box, d) {
     var n = 0; $$('.part', box).forEach(function (el, i) { var p = d.parts[i], v = $('input,select', el).value, ok = E.same2(p, v); if (ok) n++; el.classList.add(ok ? 'ok' : 'bad'); $('input,select', el).disabled = true; $('.why', el).innerHTML = '<span class="mk">' + (ok ? '✓ Right. ' : '✗ ' + (v === '' ? 'Left empty. ' : '') + 'Answer: ' + esc(p.type === 'num' ? p.ans : p.opts.filter(function (o) { return o[0] === p.ans; })[0][1]) + '. ') + '</span>' + md(p.why); }); return n;
   };
   A.route('drill', function (g) {
     var G = Object.prototype.hasOwnProperty.call(E.gen, g) && E.gen[g]; if (!G) return false; var d = G.make(E.rng(A.seed())), t = A.topic(G.topic), stop;
-    A.show(G.name, '<div class="mockbar"><span class="grow">Target ' + secs(G.time) + '</span><span class="timer" id="tm">0:00</span></div>' + d.ask.map(function (b) { return b.tb ? (b.h ? '<div class="rel"><h4>' + b.h + '</h4>' : '') + A.table(b.tb, 'rel') + (b.h ? '</div>' : '') : block(b); }).join('') + '<form id="df">' + d.parts.map(A.partHTML).join('') + '<div class="toolbar"><button class="btn primary">Check my answers</button></div></form><div id="dr" aria-live="polite"></div>',
+    A.show(G.name, '<div class="mockbar"><span class="grow">Target ' + secs(G.time) + '</span><span class="timer" id="tm">0:00</span></div>' + d.ask.map(function (b) { return b.tb ? (b.h ? '<div class="rel"><h4>' + b.h + '</h4>' : '') + A.table(b.tb, 'rel') + (b.h ? '</div>' : '') : block(b); }).join('') + '<form id="df">' + d.parts.map(function (p, i) { return A.partHTML(p, i); }).join('') + '<div class="toolbar"><button class="btn primary">Check my answers</button></div></form><div id="dr" aria-live="polite"></div>',
       { crumbs: '<a href="#/drills">Timed drills</a> / <a href="#/topic/' + t.id + '">' + A.nm(t) + '</a>' });
     stop = A.clock($('#tm'));
     $('#df').onsubmit = function (e) {
       e.preventDefault(); if ($('#dr').innerHTML) return; var s = stop(), n = A.markParts($('#df'), d), full = n === d.parts.length, o = S.drill[g] || { tries: 0, full: 0, best: 0 };
       o.tries++; if (full) { o.full++; o.best = o.best ? Math.min(o.best, s) : s; } S.drill[g] = o; A.save(); $('#df .toolbar').remove();
-      $('#dr').innerHTML = '<div class="fb ' + (full ? 'ok' : 'bad') + '">' + n + ' of ' + d.parts.length + ' right in ' + secs(s) + '.</div>' + (d.after ? '<h2>What each statement did</h2>' + block(d.after) : '') + '<div class="toolbar"><button class="btn primary" id="new">New problem</button><a class="btn" href="#/topic/' + t.id + '">Read the lesson</a></div>';
+      $('#dr').innerHTML = '<div class="fb ' + (full ? 'ok' : 'bad') + '">' + n + ' of ' + d.parts.length + ' right in ' + secs(s) + '.</div>' + (d.after ? (Array.isArray(d.after) ? '' : '<h2>What each statement did</h2>') + block(d.after) : '') + '<div class="toolbar"><button class="btn primary" id="new">New problem</button><a class="btn" href="#/topic/' + t.id + '">Read the lesson</a></div>';
       $('#new').onclick = A.go;
     };
   });

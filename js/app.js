@@ -7,7 +7,7 @@
   var $$ = A.$$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------- saved progress ---------- */
-  var S = A.S = { ans: {}, stage: {}, open: {}, wr: {}, built: {}, bm: {}, drill: {}, read: {} };
+  var S = A.S = { ans: {}, stage: {}, open: {}, wr: {}, built: {}, bm: {}, drill: {}, read: {}, exam: {}, mocks: [], used: {} };
   try { var old = JSON.parse(localStorage.getItem(KEY)); if (old) Object.keys(S).forEach(function (k) { if (old[k]) S[k] = old[k]; }); } catch (e) { }
   A.save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } nav(); };
   A.mark = function (id, ok) { S.ans[id] = { ok: ok ? 1 : 0 }; A.save(); };
@@ -22,7 +22,7 @@
     return s.replace(/\u0001(\d+)\u0001/g, function (_, i) { return '<code>' + codes[i] + '</code>'; });
   };
   A.plain = function (s) { return String(s).replace(/___/g, '…').replace(/[`*]|__/g, ''); };
-  var KW = 'add all alter and as asc avg between by cascade check column constraint count create default delete deny desc distinct drop exists foreign from grant group having in inner insert into is join key left like max min no not null on option or order outer primary public references revoke right role select set sum table to union unique update use values view where with action'.split(' ');
+  var KW = 'add all alter and any as asc avg between by cascade check column constraint count create default delete deny desc distinct drop exists foreign from full grant group having in inner insert into is join key left like max min no not null on option or order outer primary public references revoke right role select set sum table to union unique update use values view where with action'.split(' ');
   var TY = 'int integer smallint bigint decimal numeric float real char varchar nchar nvarchar date time datetime bit boolean'.split(' ');
   var RX = /(--.*$)|('(?:[^']|'')*')|\b([A-Za-z_][\w$]*)\b|\b(\d[\w.]*)/g;
   function hl(line) {
@@ -48,6 +48,13 @@
     var sc = C.db.schema[name], cs = only || sc.cols.map(function (c) { return c[0]; });
     return '<div class="rel"><h4>' + name + '</h4>' + table([cs.map(function (c) { return sc.pk.indexOf(c) >= 0 ? '__' + c + '__' : c; })].concat(C.db.state[name].map(function (r) { return E.proj(sc, r, cs).map(function (v) { return v === null ? 'NULL' : String(v); }); })), 'rel') + '</div>';
   };
+  A.out = function (b) { // the result of a query; n is the full number of rows when only some are shown
+    var k = b.out.length - 1, n = b.n || k; return '<div class="out"><p>Result: ' + (n ? n + ' row' + (n > 1 ? 's' : '') + (n > k ? ', the first ' + k + ' are shown' : '') : 'no rows') + '</p>' + (k ? table(b.out, 'rel') : '') + '</div>';
+  };
+  A.schemas = function (b) { // relation schemas with underlined keys, then the foreign keys
+    var li = function (x) { return '<li>' + md(x) + '</li>'; };
+    return '<ul class="schemas">' + b.schemas.map(function (x) { return li(x.replace(/^(\w+)/, '**$1**')); }).join('') + '</ul>' + (b.fks && b.fks.length ? '<p class="fkh">Foreign key' + (b.fks.length > 1 ? 's' : '') + ':</p><ul class="fks">' + b.fks.map(function (x) { return li('`' + x.replace(' -> ', '` → `') + '`'); }).join('') + '</ul>' : '');
+  };
   A.erd = function (sp, st) { return '<div class="tw pic" tabindex="0" style="--w:' + E.erd.layout(sp).W + 'px">' + E.erd.svg(sp, st) + '</div>' + (E.erd.layout(sp).W > 480 ? '<p class="swipe small muted">Swipe the diagram sideways to see all of it.</p>' : ''); };
   var shapes = function () { return '<table class="shapes"><thead><tr><th>Draw this</th><th>To show this</th></tr></thead><tbody>' + E.erd.symbols.map(function (x) { return '<tr><td>' + E.erd.symbol(x[0]) + '</td><td><strong>' + x[1] + '</strong><br>' + x[2] + '</td></tr>'; }).join('') + '</tbody></table>'; };
   var NOTE = { tip: ['', '<strong>Remember:</strong> '], warn: [' warn', '<strong>Careful:</strong> '], extra: [' warn', '<strong>Added, not in your notes:</strong> '], clash: [' warn', '<strong>Your materials disagree:</strong> '], src: ['', '<strong>In your notes:</strong> '] };
@@ -61,6 +68,8 @@
     if (b.ol) h += '<ol class="steps">' + b.ol.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ol>';
     if (b.tb) h += table(b.tb, b.wide || b.h === undefined && b.data ? 'rel' : '');
     if (b.code) h += code(b.code);
+    if (b.out) h += A.out(b);
+    if (b.schemas) h += A.schemas(b);
     if (b.rel) h += A.rel(b.rel, b.cols);
     if (b.erd) h += A.erd(typeof b.erd === 'string' ? C.erd[b.erd] : b.erd); // a diagram from data/diagrams.js, or a whole one
     if (b.fig) h += '<div class="figbox">' + E.erd.fig(b.fig) + '</div>';
@@ -89,8 +98,8 @@
     if (!side) return; var h = A.at();
     function a(href, label, cnt) { return '<a href="' + href + '"' + (h === href ? ' class="active" aria-current="page"' : '') + '><span>' + label + '</span>' + (cnt ? '<span class="count">' + cnt + '</span>' : '') + '</a>'; }
     side.innerHTML = '<h3>Start here</h3>' + a('#/', 'Dashboard') + a('#/guide', 'Exam guide') + a('#/path', 'Checklist') +
-      '<h3>Topics</h3>' + C.topics.map(function (t) { var s = A.stats(t.id); return a('#/topic/' + t.id, nm(t), A.passed(t.id) ? '✓' : s.tried ? s.right + '/' + s.n : t.soon ? s.n ? 'questions only' : 'batch ' + t.soon : ''); }).join('') +
-      '<h3>Practice</h3>' + a('#/mid', 'Midsem-style questions', C.m.length) + a('#/bank', 'Question bank', C.m.length + C.q.length) + a('#/drills', 'Timed drills', Object.keys(E.gen).length) + a('#/build', 'Build it step by step', C.w.length) + a('#/write', 'Write it yourself', C.wr.length) +
+      '<h3>Topics</h3>' + C.topics.map(function (t) { var s = A.stats(t.id); return a('#/topic/' + t.id, nm(t), A.passed(t.id) ? '✓' : s.tried ? s.right + '/' + s.n : t.soon ? s.n ? 'questions only' : 'later' : ''); }).join('') +
+      '<h3>Practice</h3>' + a('#/mid', 'Midsem-style questions', C.m.length) + a('#/bank', 'Question bank', C.m.length + C.q.length) + a('#/drills', 'Timed drills', Object.keys(E.gen).length) + a('#/build', 'Build it step by step', C.w.length) + a('#/write', 'Write it yourself', C.wr.length) + a('#/mock', 'Mock exam', S.exam.v ? 'open' : S.mocks.length || '') +
       '<h3>Look things up</h3>' + a('#/sheet', 'SQL and symbol sheet') + a('#/company', 'COMPANY database') + a('#/glossary', 'Glossary') + a('#/bookmarks', 'Bookmarks', Object.keys(S.bm).length || '');
   }
 
@@ -126,11 +135,12 @@
     var ids = Object.keys(S.ans), right = ids.filter(function (k) { return S.ans[k].ok; }).length, all = C.m.length + C.q.length, mids = C.m.filter(function (q) { return S.ans[q.id] && S.ans[q.id].ok; }).length;
     var weak = C.topics.map(function (t) { var s = A.stats(t.id); return { t: t, s: s, p: pct(s.right, s.tried) }; }).filter(function (x) { return x.s.tried >= 3 && x.p < 75; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 3);
     A.show(ids.length || done ? 'Welcome back' : 'Learn databases from zero', (ids.length || done ? '' : '<p>This site teaches CSM 297 as if nobody has explained it to you before. Read a lesson, answer the questions, then pass a short test to open the next stage.</p>') +
-      '<div class="card"><p><strong>' + (S.read[next.id] ? 'Carry on: ' : 'Next: ') + md(next.title) + '</strong><br><span class="muted">' + md(next.goal) + '</span></p><div class="toolbar"><a class="btn primary" href="#/topic/' + next.id + '">Open the lesson</a><a class="btn" href="#/test/' + next.id + '">Take the stage test</a></div></div>' +
+      (S.exam.v ? '<div class="card"><p><strong>You have a mock exam open.</strong></p><div class="toolbar"><a class="btn primary" href="#/mock">Go back to it</a></div></div>' : '') +
+      (done === rd.length ? '<div class="card"><p><strong>You have passed every stage.</strong><br><span class="muted">Now sit a mock exam, and go back to the topics where you lose marks.</span></p><div class="toolbar"><a class="btn primary" href="#/mock">Go to the mock exam</a></div></div>' : '<div class="card"><p><strong>' + (S.read[next.id] ? 'Carry on: ' : 'Next: ') + md(next.title) + '</strong><br><span class="muted">' + md(next.goal) + '</span></p><div class="toolbar"><a class="btn primary" href="#/topic/' + next.id + '">Open the lesson</a><a class="btn" href="#/test/' + next.id + '">Take the stage test</a></div></div>') +
       '<div class="grid">' + [['#/path', done + ' of ' + rd.length + ' stages passed', pct(done, rd.length), 'Checklist'], ['#/mid', mids + ' of ' + C.m.length + ' midsem-style right', pct(mids, C.m.length), 'Each one has its own lesson'], ['#/bank', ids.length + ' of ' + all + ' questions tried', pct(ids.length, all), ids.length ? pct(right, ids.length) + '% right on the last try' : 'Question bank']].map(function (x) { return '<a class="tile" href="' + x[0] + '"><b>' + x[1] + '</b><div class="bar"><i style="width:' + x[2] + '%"></i></div><span>' + x[3] + '</span></a>'; }).join('') + '</div>' +
       (weak.length ? '<h2>Go over these again</h2><ul class="list">' + weak.map(function (w) { return A.li('#/topic/' + w.t.id, nm(w.t), w.s.right + ' of ' + w.s.tried + ' right'); }).join('') + '</ul>' : '') +
-      '<h2>Ways to practise</h2><div class="grid"><a class="tile" href="#/drills"><b>Timed drills</b><span>New tables and numbers every time</span></a><a class="tile" href="#/build"><b>Build it step by step</b><span>Think first, then see one more line</span></a><a class="tile" href="#/write"><b>Write it yourself</b><span>Then compare with a model answer</span></a></div>' +
-      '<h2>Still being built</h2><p>' + md(C.guide.soon) + '</p>' +
+      '<h2>Ways to practise</h2><div class="grid"><a class="tile" href="#/drills"><b>Timed drills</b><span>New tables and numbers every time</span></a><a class="tile" href="#/build"><b>Build it step by step</b><span>Think first, then see one more line</span></a><a class="tile" href="#/write"><b>Write it yourself</b><span>Then compare with a model answer</span></a><a class="tile" href="#/mock"><b>Mock exam</b><span>A full paper against the clock</span></a></div>' +
+      '<h2>What this site covers</h2><p>' + md(C.guide.soon) + '</p>' +
       '<p class="small muted" style="margin-top:28px">Your progress is saved in this browser only. <button class="btn" id="reset">Clear my progress</button></p>', { star: false });
     $('#reset').onclick = function () { if (confirm('Clear all saved answers, stages and bookmarks on this device?')) { localStorage.removeItem(KEY); location.reload(); } };
   });
@@ -144,7 +154,7 @@
       return '<section class="stage ' + (A.passed(t.id) ? 'done' : open ? 'now' : 'locked') + '"><div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + md(t.title) + '</h3><span class="muted small">Outline week ' + t.wk + '</span>' + (open ?
         '<ul class="list">' + A.li('#/topic/' + t.id, 'Read the lesson', '', S.read[t.id] ? 1 : 2) + A.li('#/bank/' + t.id, 'Answer the questions', s.tried + '/' + s.n, s.tried >= s.n ? 1 : 2) + (gs.length ? A.li('#/drill/' + gs[0], 'Get full marks in a drill', gd + '/' + gs.length, gd >= gs.length ? 1 : 2) : '') + A.li('#/test/' + t.id, 'Pass the stage test', best ? 'best ' + best.best + '/6' : '', A.passed(t.id) ? 1 : 2) + '</ul>' :
         '<p class="small muted">Opens when you pass stage ' + i + '. <button class="btn" data-open="' + t.id + '">Open it early</button></p>') + '</div></section>';
-    }).join('') + '<h2>Later stages</h2><p>These lessons are not written yet. Their midsem-style questions already work.</p><ul class="list">' + soon.map(function (t) { var s = A.stats(t.id); return s.n ? A.li('#/topic/' + t.id, md(t.title), s.n + ' questions, lesson in batch ' + t.soon) : '<li><span class="grow">' + md(t.title) + '</span><span class="muted small">batch ' + t.soon + '</span></li>'; }).join('') + '</ul>');
+    }).join('') + '<h2>Not in the outline</h2><p>These two topics are in your study notes and in the word bank, but not in the course outline. Their lessons are not written yet.</p><ul class="list">' + soon.map(function (t) { var s = A.stats(t.id); return s.n ? A.li('#/topic/' + t.id, md(t.title), s.n + ' questions') : '<li><span class="grow">' + md(t.title) + '</span><span class="muted small">not written yet</span></li>'; }).join('') + '</ul>');
     $$('[data-open]').forEach(function (b) { b.onclick = function () { S.open[b.dataset.open] = 1; A.save(); routes.path(); }; });
   });
 
@@ -153,7 +163,7 @@
     var t = A.topic(id); if (!t) return false;
     var ms = C.m.filter(function (q) { return q.t === id; }), qs = C.q.filter(function (q) { return q.t === id; });
     var mlist = ms.length ? '<h2>Midsem-style questions on this</h2><ul class="list">' + ms.map(function (q) { var a = S.ans[q.id]; return A.li('#/m/' + q.id, md(q.q), '', a ? a.ok : 2); }).join('') + '</ul>' : '';
-    if (t.soon) { A.show(t.title, '<p>' + md(t.goal) + '</p><div class="note"><p>The lesson for this topic comes in batch ' + t.soon + '.' + (ms.length ? ' Each question below already has its own full lesson.' : '') + (t.kit ? ' Until then, the <a href="/csm297-midsem-kit/">midsem kit</a> covers it.' : '') + '</p></div>' + mlist, { crumbs: '<a href="#/path">Checklist</a>' }); return; }
+    if (t.soon) { A.show(t.title, '<p>' + md(t.goal) + '</p><div class="note"><p>The lesson for this topic is not written yet.' + (ms.length ? ' Each question below already has its own full lesson.' : '') + (t.kit ? ' Until then, the <a href="/csm297-midsem-kit/">midsem kit</a> covers it.' : '') + '</p></div>' + mlist, { crumbs: '<a href="#/path">Checklist</a>' }); return; }
     var rd = A.ready(), i = rd.indexOf(t), gs = A.gens(id), ws = C.w.filter(function (w) { return w.t === id; }), wr = C.wr.filter(function (w) { return w.t === id; });
     A.show(t.title, '<p>' + md(t.goal) + '</p>' + (t.src ? '<p class="small muted">Sources: ' + md(t.src) + '</p>' : '') +
       '<details><summary>In this lesson</summary><div><ol>' + t.s.map(function (s) { return '<li><a href="#/topic/' + id + '/' + s.id + '">' + md(s.h) + '</a></li>'; }).join('') + '</ol></div></details>' +
@@ -192,7 +202,7 @@
   });
 
   /* ---------- look things up ---------- */
-  A.route('sheet', function () { A.show('SQL and symbol sheet', '<p>The shapes and rules to know by heart. More is added with each batch.</p>' + C.sheet.map(function (s) { return '<section><h2>' + md(s.h) + '</h2>' + s.b.map(block).join('') + '</section>'; }).join('')); });
+  A.route('sheet', function () { A.show('SQL and symbol sheet', '<p>The shapes and rules to know by heart.</p>' + C.sheet.map(function (s) { return '<section><h2>' + md(s.h) + '</h2>' + s.b.map(block).join('') + '</section>'; }).join('')); });
   A.route('company', function () { A.show('COMPANY database', '<p>The course uses this one database for most examples. Underlined attributes are primary keys. Swipe a table sideways to see every column.</p>' + block({ h: 'The six relation schemas', ul: Object.keys(C.db.schema).map(function (r) { return '**' + r + '**(' + C.db.schema[r].cols.map(function (c) { return C.db.schema[r].pk.indexOf(c[0]) >= 0 ? '__' + c[0] + '__' : c[0]; }).join(', ') + ')'; }) }) + block({ h: 'The foreign keys', ul: [].concat.apply([], Object.keys(C.db.schema).map(function (r) { return (C.db.schema[r].fk || []).map(function (f) { return '`' + r + '.' + f.cols[0] + '` → `' + f.ref + '.' + f.to[0] + '`'; }); })) }) + '<h2>One possible state</h2>' + block({ clash: 'Zelaya’s birth date is 1968-01-19 in the figure of the whole database, but 1968-07-19 in the EMP_DEPT figure. This site uses the first one. No answer here depends on it.' }) + Object.keys(C.db.schema).map(function (r) { return A.rel(r); }).join('')); });
   A.route('glossary', function () {
     var all = {}; C.topics.forEach(function (t) { (t.terms || []).forEach(function (x) { if (!all[x[0]]) all[x[0]] = [x[1], t]; }); });
@@ -209,7 +219,7 @@
     C.q.forEach(function (q) { add('#/q/' + q.id, q.q, 'Question', js([q.code || '', q.opts || ''])); });
     C.w.forEach(function (w) { add('#/build/' + w.id, w.title, 'Build it', w.intro); }); C.wr.forEach(function (w) { add('#/write/' + w.id, w.title, 'Write it', js(w.q)); });
     Object.keys(E.gen).forEach(function (g) { add('#/drill/' + g, E.gen[g].name, 'Drill', ''); }); C.sheet.forEach(function (s) { add('#/sheet', s.h, 'SQL sheet', js(s.b)); });
-    add('#/company', 'COMPANY database', 'Data', Object.keys(C.db.schema).join(' ')); return (A._ix = ix);
+    add('#/mock', 'Mock exam', 'Practice', 'mock exam paper timed'); add('#/company', 'COMPANY database', 'Data', Object.keys(C.db.schema).join(' ')); return (A._ix = ix);
   };
   A.route('search', function (q) {
     q = (q || '').trim(); var ws = q.toLowerCase().split(/\s+/).filter(Boolean), hits = A.index().map(function (e) { var s = 0, tl = A.plain(e.t).toLowerCase(); for (var i = 0; i < ws.length; i++) { if (e.x.indexOf(ws[i]) < 0) return null; s += tl.indexOf(ws[i]) >= 0 ? 5 : 1; } if (/^(Lesson|Word)/.test(e.k)) s += 2; return { e: e, s: s }; }).filter(Boolean).sort(function (a, b) { return b.s - a.s; });
